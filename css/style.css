@@ -1,0 +1,1110 @@
+/* =========================================================
+   Светочке — 2027
+   Editorial Print / Cinema Title Card Aesthetic
+   Zero gradients · Zero glassmorphism · Sharp 0px geometry
+   ========================================================= */
+
+:root {
+  --bg-ink: #0b0a0a;
+  --bg-paper: #131111;
+  --bg-elevated: #1a1716;
+
+  --mat-cream: #e4dcd0;
+  --mat-ink: #221d1a;
+
+  --line-subtle: #282321;
+  --line-strong: #443b37;
+
+  --text-main: #ede6da;
+  --text-soft: #bfb5a8;
+  --text-muted: #847a6e;
+
+  --crimson: #9b1c24;
+  --crimson-bright: #b8232c;
+
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Lora', Georgia, serif;
+  --font-mono: 'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background-color: var(--bg-ink);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* =========================================================
+   CANVASES (MINIMAL FINE SNOW & LINE FIREWORKS)
+   ========================================================= */
+
+.fx-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.fx-canvas.fx-top {
+  z-index: 40;
+}
+
+/* =========================================================
+   MOBILE EDITORIAL SHELL
+   ========================================================= */
+
+.app-shell {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 440px;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: var(--bg-ink);
+}
+
+@media (min-width: 520px) {
+  body {
+    background-color: #060505;
+  }
+
+  .app-shell {
+    height: min(92vh, 840px);
+    margin-top: max(4vh, calc((100vh - 840px) / 2));
+    border: 1px solid var(--line-strong);
+  }
+}
+
+/* =========================================================
+   TOP HUD (SWISS EDITORIAL HAIRLINE HEADER)
+   ========================================================= */
+
+.top-hud {
+  position: relative;
+  z-index: 30;
+  padding: calc(12px + var(--safe-top)) 18px 10px;
+  border-bottom: 1px solid var(--line-subtle);
+  background-color: var(--bg-ink);
+  flex-shrink: 0;
+}
+
+.progress-track {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+  margin-bottom: 11px;
+}
+
+.progress-seg {
+  height: 2px;
+  background-color: var(--line-subtle);
+  overflow: hidden;
+}
+
+.progress-seg span {
+  display: block;
+  width: 0%;
+  height: 100%;
+  background-color: var(--crimson-bright);
+  transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.progress-seg.done span {
+  width: 100%;
+  background-color: var(--text-muted);
+}
+
+.progress-seg.active span {
+  width: 100%;
+  background-color: var(--crimson-bright);
+}
+
+.hud-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: 28px;
+}
+
+.hud-step {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  padding: 5px 10px;
+  border: 1px solid var(--line-subtle);
+  background-color: transparent;
+  color: var(--text-soft);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hud-btn:active {
+  background-color: var(--bg-elevated);
+}
+
+.hud-btn.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sound-btn {
+  justify-self: end;
+}
+
+.sound-btn.playing {
+  border-color: var(--crimson);
+  color: var(--text-main);
+  background-color: #1c0c0e;
+}
+
+/* =========================================================
+   SCENES CONTAINER & TRANSITIONS
+   ========================================================= */
+
+.scene {
+  position: absolute;
+  inset: 0;
+  padding-top: calc(68px + var(--safe-top));
+  padding-bottom: calc(14px + var(--safe-bottom));
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition:
+    opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0.5s;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.scene.active {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  pointer-events: auto;
+  z-index: 20;
+}
+
+.scene.leaving {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+
+.scene-inner {
+  flex: 1;
+  width: 100%;
+  padding: 14px 18px 18px;
+  display: flex;
+  flex-direction: column;
+}
+
+.scroll-content {
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  gap: 16px;
+}
+
+.scroll-content::-webkit-scrollbar {
+  display: none;
+}
+
+/* =========================================================
+   SHARED EDITORIAL COMPONENTS
+   ========================================================= */
+
+.act-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line-subtle);
+}
+
+.act-header.full-w {
+  width: 100%;
+}
+
+.act-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: var(--text-main);
+}
+
+.act-title {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+}
+
+/* Architectural Crop Marks */
+.crop {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.crop.tl {
+  top: -1px;
+  left: -1px;
+  border-top: 1px solid var(--text-soft);
+  border-left: 1px solid var(--text-soft);
+}
+.crop.tr {
+  top: -1px;
+  right: -1px;
+  border-top: 1px solid var(--text-soft);
+  border-right: 1px solid var(--text-soft);
+}
+.crop.bl {
+  bottom: -1px;
+  left: -1px;
+  border-bottom: 1px solid var(--text-soft);
+  border-left: 1px solid var(--text-soft);
+}
+.crop.br {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 1px solid var(--text-soft);
+  border-right: 1px solid var(--text-soft);
+}
+
+/* Book-Style Letter Body */
+.editorial-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background-color: var(--bg-paper);
+  border: 1px solid var(--line-subtle);
+}
+
+.letter-p {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 14.4px;
+  line-height: 1.68;
+  color: var(--text-main);
+  text-align: left;
+}
+
+.letter-p strong {
+  font-weight: 500;
+  color: #ffffff;
+}
+
+.ink-italic {
+  font-style: italic;
+  color: var(--text-soft);
+}
+
+.ink-crimson {
+  color: #d63a44;
+}
+
+.letter-quote {
+  margin: 2px 0 0;
+  padding: 2px 0 2px 13px;
+  border-left: 2px solid var(--crimson-bright);
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.38;
+  color: var(--text-main);
+}
+
+.reveal-item {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.scene.active .reveal-item {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.scene.active .reveal-item:nth-child(1) { transition-delay: 0.1s; }
+.scene.active .reveal-item:nth-child(2) { transition-delay: 0.22s; }
+.scene.active .reveal-item:nth-child(3) { transition-delay: 0.34s; }
+
+/* Sharp Flat Editorial Buttons */
+.scene-footer {
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.action-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 18px;
+  border: 1px solid var(--line-strong);
+  background-color: var(--bg-paper);
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.action-btn:active {
+  background-color: var(--bg-elevated);
+  border-color: var(--text-soft);
+}
+
+.btn-arrow {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.crimson-btn {
+  border-color: var(--crimson-bright);
+  background-color: #1b0a0c;
+  color: var(--text-main);
+}
+
+.crimson-btn:active {
+  background-color: var(--crimson);
+}
+
+.solid-crimson-btn {
+  border-color: var(--crimson-bright);
+  background-color: var(--crimson);
+  color: #f7f2eb;
+}
+
+.solid-crimson-btn:active {
+  background-color: var(--crimson-bright);
+}
+
+/* =========================================================
+   SCENE 0: COVER (TITLE CARD / LETTERPRESS)
+   ========================================================= */
+
+.cover-layout {
+  padding: 16px 18px 20px;
+}
+
+.cover-frame {
+  position: relative;
+  flex: 1;
+  border: 1px solid var(--line-subtle);
+  background-color: var(--bg-paper);
+  padding: 20px 20px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.cover-meta-top {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--text-muted);
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line-subtle);
+}
+
+.cover-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 12px 0;
+}
+
+.antler-mark {
+  width: 170px;
+  height: auto;
+  margin-bottom: 8px;
+}
+
+.cover-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(46px, 13vw, 60px);
+  font-weight: 500;
+  font-style: italic;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--text-main);
+}
+
+.rule-short {
+  width: 44px;
+  height: 1px;
+  background-color: var(--crimson-bright);
+  margin: 16px 0 12px;
+}
+
+.cover-subtitle {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-style: italic;
+  color: var(--text-soft);
+  letter-spacing: 0.03em;
+}
+
+.hold-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hold-bar {
+  position: relative;
+  width: 100%;
+  height: 54px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  background-color: var(--bg-ink);
+  color: var(--text-main);
+  cursor: pointer;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: border-color 0.2s ease;
+}
+
+.hold-bar.holding {
+  border-color: var(--crimson-bright);
+}
+
+.hold-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 0%;
+  background-color: var(--crimson);
+  pointer-events: none;
+}
+
+.hold-bar-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+}
+
+.hold-pct {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-soft);
+}
+
+.hold-bar.holding .hold-pct {
+  color: #ffffff;
+}
+
+.cover-footnote {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.15em;
+  color: var(--text-muted);
+}
+
+/* =========================================================
+   SCENE 1: ARCHIVAL PHOTO PRINT (SHARP 0PX MAT)
+   ========================================================= */
+
+.print-stage {
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  perspective: 900px;
+}
+
+.archival-print {
+  width: min(74vw, 272px);
+  padding: 9px 9px 11px;
+  background-color: var(--mat-cream);
+  border: 1px solid #c7bdb0;
+  transform: rotate(-1deg);
+  transition: transform 0.22s ease-out;
+  transform-style: preserve-3d;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.print-img-box {
+  width: 100%;
+  aspect-ratio: 4 / 4.25;
+  overflow: hidden;
+  background-color: #141212;
+}
+
+.print-img-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.print-slug {
+  margin-top: 9px;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--mat-ink);
+}
+
+/* =========================================================
+   SCENE 2: YEAR READOUT + SHARP SWIPEABLE STACK
+   ========================================================= */
+
+.year-readout {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: var(--crimson-bright);
+  font-variant-numeric: tabular-nums;
+}
+
+.deck-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.card-deck {
+  position: relative;
+  width: min(84vw, 316px);
+  height: min(44dvh, 338px);
+  min-height: 268px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.deck-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-paper);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
+  will-change: transform, opacity;
+  transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+  cursor: grab;
+}
+
+.deck-card.dragging {
+  transition: none;
+  cursor: grabbing;
+}
+
+.deck-photo-box {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background-color: #0b0a0a;
+}
+
+.deck-photo-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+.deck-stamp {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 4px 8px;
+  background-color: var(--crimson);
+  color: #f7f2eb;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+
+.deck-footer-plate {
+  flex-shrink: 0;
+  padding: 10px 12px;
+  border-top: 1px solid var(--line-subtle);
+  background-color: var(--bg-paper);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.deck-card-caption {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-style: italic;
+  color: var(--text-main);
+  line-height: 1.15;
+}
+
+.deck-card-idx {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.deck-bar {
+  width: min(84vw, 316px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.deck-hint {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.11em;
+  color: var(--text-muted);
+}
+
+.deck-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.deck-counter {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-soft);
+  margin-right: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.square-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  background-color: var(--bg-paper);
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.square-btn:active {
+  background-color: var(--crimson);
+  border-color: var(--crimson-bright);
+}
+
+/* =========================================================
+   SCENE 3: FROSTED DARKROOM WINDOW (NO BLUR FILTER ON TEXT)
+   ========================================================= */
+
+.frost-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+}
+
+.frost-frame {
+  position: relative;
+  width: min(76vw, 282px);
+  aspect-ratio: 3 / 3.55;
+  border: 1px solid var(--line-strong);
+  background-color: var(--bg-paper);
+  transition: border-color 0.5s ease;
+}
+
+.frost-frame.cleared {
+  border-color: var(--crimson-bright);
+}
+
+.frost-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+}
+
+.frost-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  touch-action: none;
+  cursor: crosshair;
+  transition: opacity 0.7s ease;
+}
+
+.frost-canvas.melted {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.frost-bar {
+  width: min(76vw, 282px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.frost-hint {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.inline-cmd {
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--crimson-bright);
+  padding: 2px 0;
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.inline-cmd.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.gift-letter {
+  transition: opacity 0.7s ease;
+}
+
+.gift-letter.dimmed {
+  opacity: 0.18;
+  user-select: none;
+}
+
+/* =========================================================
+   SCENE 4: PRANK TOAST -> WARM GRATITUDE -> EXHIBITION FINALE
+   ========================================================= */
+
+.finale-layout {
+  justify-content: center;
+}
+
+.finale-stage {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  animation: stageReveal 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.finale-stage.active {
+  display: flex;
+}
+
+@keyframes stageReveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Stage A: Formal Black-Tie Banquet Toast */
+.toast-card {
+  width: 100%;
+  padding: 6px;
+  background-color: var(--bg-paper);
+  border: 1px solid var(--line-strong);
+  transition: transform 0.5s cubic-bezier(0.55, 0, 0.85, 0.35), opacity 0.45s ease;
+}
+
+.toast-inner {
+  border: 1px solid var(--line-subtle);
+  padding: 18px 16px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 13px;
+}
+
+.toast-header {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.22em;
+  color: var(--text-muted);
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line-subtle);
+  width: 100%;
+}
+
+.toast-photo {
+  width: 176px;
+  height: 186px;
+  border: 1px solid var(--line-strong);
+  overflow: hidden;
+  background-color: #0b0a0a;
+}
+
+.toast-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.toast-lead {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  color: var(--text-soft);
+}
+
+.toast-quote-wrap {
+  position: relative;
+  display: inline-block;
+  padding: 4px 10px;
+}
+
+.toast-quote {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 27px;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.18;
+  color: var(--text-main);
+}
+
+.red-slash {
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  top: 50%;
+  height: 3px;
+  background-color: var(--crimson-bright);
+  transform: scaleX(0) rotate(-6deg);
+  transform-origin: left center;
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.toast-card.slashed .red-slash {
+  transform: scaleX(1) rotate(-6deg);
+}
+
+.toast-card.slashed {
+  animation: mechanicalSnap 0.36s ease-out forwards;
+}
+
+.toast-card.dismissed {
+  transform: translate(110%, -24px) rotate(12deg);
+  opacity: 0;
+}
+
+@keyframes mechanicalSnap {
+  0%   { transform: translate(0, 0); }
+  25%  { transform: translate(-6px, 2px); }
+  55%  { transform: translate(6px, -2px); }
+  80%  { transform: translate(-3px, 1px); }
+  100% { transform: translate(0, 0); }
+}
+
+/* Stage B: Sincere Gratitude */
+.warm-letter {
+  width: 100%;
+  padding: 20px 18px;
+}
+
+.warm-lead {
+  font-family: var(--font-display);
+  font-size: 23px;
+  line-height: 1.3;
+}
+
+.rule-left {
+  width: 36px;
+  height: 1px;
+  background-color: var(--crimson-bright);
+}
+
+/* Stage C: Exhibition Print Finale (Kissing Photo) */
+.exhibition-frame {
+  margin: 0;
+  width: min(82vw, 308px);
+  padding: 9px 9px 11px;
+  background-color: var(--mat-cream);
+  border: 1px solid #c7bdb0;
+}
+
+.exhibition-img-wrap {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background-color: #0b0a0a;
+}
+
+.exhibition-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.exhibition-slug {
+  margin-top: 9px;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: var(--mat-ink);
+}
+
+.finale-copy {
+  width: 100%;
+  text-align: center;
+  padding: 16px 14px;
+  background-color: var(--bg-paper);
+  border: 1px solid var(--line-subtle);
+}
+
+.finale-heading {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: clamp(29px, 8vw, 36px);
+  font-weight: 600;
+  font-style: italic;
+  line-height: 1.12;
+  color: var(--text-main);
+}
+
+.finale-note {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+}
+
+.replay-btn {
+  justify-self: center;
+  padding: 8px 16px;
+}
+
+/* =========================================================
+   COMPACT PHONE HEIGHT ADAPTATION
+   ========================================================= */
+
+@media (max-height: 700px) {
+  .antler-mark {
+    width: 136px;
+  }
+  .archival-print {
+    width: 214px;
+  }
+  .card-deck {
+    height: 244px;
+    min-height: 230px;
+  }
+  .frost-frame {
+    width: 226px;
+  }
+  .exhibition-frame {
+    width: 248px;
+  }
+  .cover-title {
+    font-size: 44px;
+  }
+}

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0a0a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Светочке — 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=IBM+Plex+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Soundtrack: Love Crime (trimmed from 2:49) -->
+  <audio id="bgMusic" src="audio/love_crime.mp3" preload="auto" loop playsinline></audio>
+
+  <!-- Minimalist Fine-Grain Snow & Finale Line-Fireworks Canvases -->
+  <canvas id="snowCanvas" class="fx-canvas" aria-hidden="true"></canvas>
+  <canvas id="fireworksCanvas" class="fx-canvas fx-top" aria-hidden="true"></canvas>
+
+  <!-- Main Mobile Editorial Shell -->
+  <main class="app-shell" id="appShell">
+
+    <!-- Top Navigation Bar -->
+    <header class="top-hud" id="topHud">
+      <div class="progress-track" id="progressTrack" aria-label="Прогресс">
+        <div class="progress-seg active" data-step="0"><span></span></div>
+        <div class="progress-seg" data-step="1"><span></span></div>
+        <div class="progress-seg" data-step="2"><span></span></div>
+        <div class="progress-seg" data-step="3"><span></span></div>
+        <div class="progress-seg" data-step="4"><span></span></div>
+      </div>
+
+      <div class="hud-row">
+        <button class="hud-btn hidden" id="backBtn" type="button" aria-label="Назад">← НАЗАД</button>
+        <div class="hud-step" id="hudStep">00 / 04</div>
+        <button class="hud-btn sound-btn" id="soundBtn" type="button" aria-label="Музыка">
+          <span class="sound-state" id="soundState">ЗВУК: ВЫКЛ</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ===================================================== -->
+    <!-- SCENE 0: COVER (TITLE CARD / LETTERPRESS INVITATION)   -->
+    <!-- ===================================================== -->
+    <section class="scene active" id="scene-0" data-scene="0">
+      <div class="scene-inner cover-layout">
+        <div class="cover-frame">
+          <span class="crop tl" aria-hidden="true"></span>
+          <span class="crop tr" aria-hidden="true"></span>
+          <span class="crop bl" aria-hidden="true"></span>
+          <span class="crop br" aria-hidden="true"></span>
+
+          <div class="cover-meta-top">
+            <span>ИЗДАНИЕ № 03</span>
+            <span>01 · 01 · 2027</span>
+          </div>
+
+          <div class="cover-center">
+            <!-- Flat Architectural Ravenstag Line Mark (Zero Gradients) -->
+            <svg class="antler-mark" viewBox="0 0 220 88" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M104 70 C92 62 78 56 64 44 C50 32 42 18 37 8" stroke="#dfd6c7" stroke-width="1.35" stroke-linecap="square"/>
+              <path d="M84 56 C82 46 84 35 90 25" stroke="#dfd6c7" stroke-width="1.15" stroke-linecap="square"/>
+              <path d="M68 47 C62 37 59 27 62 16" stroke="#dfd6c7" stroke-width="1.1" stroke-linecap="square"/>
+              <path d="M51 33 C40 31 28 29 19 22" stroke="#dfd6c7" stroke-width="1.05" stroke-linecap="square"/>
+              <path d="M80 54 C70 55 59 54 49 49" stroke="#8c8276" stroke-width="1" stroke-linecap="square"/>
+
+              <path d="M116 70 C128 62 142 56 156 44 C170 32 178 18 183 8" stroke="#dfd6c7" stroke-width="1.35" stroke-linecap="square"/>
+              <path d="M136 56 C138 46 136 35 130 25" stroke="#dfd6c7" stroke-width="1.15" stroke-linecap="square"/>
+              <path d="M152 47 C158 37 161 27 158 16" stroke="#dfd6c7" stroke-width="1.1" stroke-linecap="square"/>
+              <path d="M169 33 C180 31 192 29 201 22" stroke="#dfd6c7" stroke-width="1.05" stroke-linecap="square"/>
+              <path d="M140 54 C150 55 161 54 171 49" stroke="#8c8276" stroke-width="1" stroke-linecap="square"/>
+
+              <polygon points="110,36 115,47 110,58 105,47" fill="#9b1c24"/>
+              <line x1="110" y1="65" x2="110" y2="80" stroke="#423935" stroke-width="1"/>
+            </svg>
+
+            <h1 class="cover-title">Светочке</h1>
+            <div class="rule-short"></div>
+            <p class="cover-subtitle">К новому 2027 году</p>
+          </div>
+
+          <div class="hold-zone">
+            <button class="hold-bar" id="holdBtn" type="button" aria-label="Удерживай, чтобы открыть">
+              <span class="hold-fill" id="holdFill"></span>
+              <span class="hold-bar-inner">
+                <span class="hold-label" id="holdText">УДЕРЖИВАЙ, ЧТОБЫ ОТКРЫТЬ</span>
+                <span class="hold-pct" id="holdPct">00%</span>
+              </span>
+            </button>
+            <p class="cover-footnote" id="holdHint">ВКЛЮЧИ ЗВУК НА ТЕЛЕФОНЕ</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- SCENE 1: ACT I — "ПРОШЁЛ ЕЩЁ ГОД..."                   -->
+    <!-- ===================================================== -->
+    <section class="scene" id="scene-1" data-scene="1">
+      <div class="scene-inner scroll-content">
+        <div class="act-header">
+          <span class="act-tag">АКТ I</span>
+          <span class="act-title">НАШ ГОД</span>
+        </div>
+
+        <figure class="print-stage">
+          <div class="archival-print" id="tiltPrint">
+            <div class="print-img-box">
+              <img src="img/photo_sunset_profile.jpg" alt="Света на закате" style="object-position: 42% 38%;" />
+            </div>
+            <figcaption class="print-slug">
+              <span>КАДР 01</span>
+              <span>ЗАКАТ · 2026</span>
+            </figcaption>
+          </div>
+        </figure>
+
+        <article class="editorial-block">
+          <p class="letter-p reveal-item">
+            Прошёл ещё год, <span class="ink-crimson">целый год блять</span>, этот год был полон всего —
+            <em class="ink-italic">взлётов, падений, ссор, примирений, радости, грусти, смеха и слёз.</em>
+          </p>
+
+          <p class="letter-p reveal-item">
+            Было полно как хороших моментов, так и не очень, но несмотря ни на что, мы вместе,
+          </p>
+
+          <blockquote class="letter-quote reveal-item">
+            а я как любил тебя, так и люблю — с каждым днём всё сильнее и сильнее.
+          </blockquote>
+        </article>
+
+        <div class="scene-footer">
+          <button class="action-btn next-btn" data-next="2" type="button">
+            <span>АКТ II — ТРЕТИЙ ГОД</span>
+            <span class="btn-arrow">→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- SCENE 2: ACT II — "ТРЕТИЙ НАШ НОВЫЙ ГОД"               -->
+    <!-- ===================================================== -->
+    <section class="scene" id="scene-2" data-scene="2">
+      <div class="scene-inner scroll-content">
+        <div class="act-header">
+          <span class="act-tag">АКТ II</span>
+          <span class="year-readout" id="yearCounter">2024</span>
+        </div>
+
+        <!-- Swipeable Archival Photo Stack (6 Photos) -->
+        <div class="deck-section">
+          <div class="card-deck" id="cardDeck" aria-label="Стопка фотографий"></div>
+          <div class="deck-bar">
+            <span class="deck-hint">СВАЙП ВЛЕВО / ВПРАВО</span>
+            <div class="deck-controls">
+              <span class="deck-counter" id="deckCounter">01 / 06</span>
+              <button class="square-btn" id="deckPrevBtn" type="button" aria-label="Предыдущее фото">←</button>
+              <button class="square-btn" id="deckNextBtn" type="button" aria-label="Следующее фото">→</button>
+            </div>
+          </div>
+        </div>
+
+        <article class="editorial-block">
+          <p class="letter-p reveal-item">
+            Это <strong>третий наш Новый год вместе</strong>. Третий год в этот праздник я буду особенно счастлив, ведь рядом со мной будешь <span class="ink-crimson">ТЫ, милая</span>.
+          </p>
+          <p class="letter-p reveal-item">
+            Не так важно, где мы будем в этот Новый год — дома или в гостях. Главное, что мы будем <em>рядом друг с другом</em>.
+          </p>
+        </article>
+
+        <div class="scene-footer">
+          <button class="action-btn next-btn" data-next="3" type="button">
+            <span>АКТ III — ГЛАВНЫЙ ПОДАРОК</span>
+            <span class="btn-arrow">→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- SCENE 3: ACT III — "ГЛАВНЫЙ ПОДАРОК" (FROST CANVAS)    -->
+    <!-- ===================================================== -->
+    <section class="scene" id="scene-3" data-scene="3">
+      <div class="scene-inner scroll-content">
+        <div class="act-header">
+          <span class="act-tag">АКТ III</span>
+          <span class="act-title">ГЛАВНЫЙ ПОДАРОК</span>
+        </div>
+
+        <div class="frost-section">
+          <div class="frost-frame" id="frostFrame">
+            <span class="crop tl" aria-hidden="true"></span>
+            <span class="crop tr" aria-hidden="true"></span>
+            <span class="crop bl" aria-hidden="true"></span>
+            <span class="crop br" aria-hidden="true"></span>
+            <img src="img/photo_portrait.jpg" alt="Светочка" class="frost-photo" style="object-position: center 22%;" />
+            <canvas id="frostCanvas" class="frost-canvas"></canvas>
+          </div>
+          <div class="frost-bar">
+            <span class="frost-hint" id="frostHint">ПРОТРИ СТЕКЛО ПАЛЬЦЕМ</span>
+            <button class="inline-cmd" id="meltAllBtn" type="button">ОЧИСТИТЬ</button>
+          </div>
+        </div>
+
+        <article class="editorial-block gift-letter dimmed" id="giftTextCard">
+          <p class="letter-p">
+            Я не могу нормально описать словами эмоции, которые я испытываю — я по-настоящему счастлив, я счастлив иметь такую прекрасную девушку, как ты.
+          </p>
+          <p class="letter-p">
+            Я не перестану считать, что мой главный, самый ценный, самый любимый и <span class="ink-crimson">самый-самый-самый лучший подарок — это ты</span>. Ты моё главное счастье, и каждый день, каждый час и каждое мгновение, проведённое с тобой, делает мою жизнь только лучше.
+          </p>
+          <p class="letter-p">
+            И именно поэтому я очень рад, что один из главных праздников в году я буду встречать рядом с тобой — рядом с самым любимым и самым ценным человеком в моей жизни.
+          </p>
+        </article>
+
+        <div class="scene-footer">
+          <button class="action-btn next-btn" data-next="4" type="button">
+            <span>ФИНАЛ — И КОЕ-ЧТО ПОД КОНЕЦ</span>
+            <span class="btn-arrow">→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- SCENE 4: FINALE (PRANK -> GRATITUDE -> NEW PHOTO)      -->
+    <!-- ===================================================== -->
+    <section class="scene" id="scene-4" data-scene="4">
+      <div class="scene-inner scroll-content finale-layout">
+
+        <!-- STAGE A: DEADPAN FORMAL TOAST PRANK -->
+        <div class="finale-stage active" id="stagePrank">
+          <div class="toast-card" id="prankCard">
+            <div class="toast-inner">
+              <div class="toast-header">ОФИЦИАЛЬНЫЙ ТОСТ</div>
+
+              <div class="toast-photo">
+                <img src="img/photo_pirate.jpg" alt="Света в пиратской шляпе" style="object-position: center 20%;" />
+              </div>
+
+              <p class="toast-lead">Ну и под конец, хочу сказать одно:</p>
+
+              <div class="toast-quote-wrap">
+                <p class="toast-quote">«Желаю чтоб хуй стоял<br />и деньги были…»</p>
+                <div class="red-slash" id="strikeLine"></div>
+              </div>
+            </div>
+          </div>
+
+          <button class="action-btn crimson-btn" id="prankRevealBtn" type="button">
+            <span>ЧЕГО?!</span>
+            <span class="btn-arrow">×</span>
+          </button>
+        </div>
+
+        <!-- STAGE B: SINCERE GRATITUDE -->
+        <div class="finale-stage" id="stageWarm">
+          <div class="act-header full-w">
+            <span class="act-tag ink-crimson">...ЛАДНО-ЛАДНО, ПЛОХАЯ ШУТКА</span>
+            <span class="act-title">АКТ IV</span>
+          </div>
+
+          <article class="editorial-block warm-letter">
+            <p class="letter-p warm-lead">
+              На самом деле под конец я хочу сказать тебе <span class="ink-crimson">спасибо</span>.
+            </p>
+            <div class="rule-left"></div>
+            <p class="letter-p">
+              Спасибо за этот год, за то, что ты всегда была рядом, за твою помощь мне, за твою улыбку и твой смех, который согревает меня даже в самые лютые холода.
+            </p>
+          </article>
+
+          <button class="action-btn solid-crimson-btn" id="celebrateBtn" type="button">
+            <span>ВСТРЕТИТЬ 2027</span>
+            <span class="btn-arrow">→</span>
+          </button>
+        </div>
+
+        <!-- STAGE C: GRAND FINALE (EXHIBITION PRINT + LINE FIREWORKS) -->
+        <div class="finale-stage" id="stageFinale">
+          <figure class="exhibition-frame">
+            <div class="exhibition-img-wrap">
+              <img src="img/photo_final_couple.jpg" alt="Мы вместе" style="object-position: center center;" />
+            </div>
+            <figcaption class="exhibition-slug">
+              <span>01 · 01 · 2027</span>
+              <span>ВМЕСТЕ</span>
+            </figcaption>
+          </figure>
+
+          <div class="finale-copy">
+            <h2 class="finale-heading">С Новым 2027 Годом,<br />милая. Ура!</h2>
+            <p class="finale-note">КОСНИСЬ ЭКРАНА, ЧТОБЫ ЗАПУСТИТЬ САЛЮТ</p>
+          </div>
+
+          <button class="hud-btn replay-btn" id="replayBtn" type="button">↺ ПОВТОРИТЬ СНАЧАЛА</button>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
